@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ñangareko · Demo funcional</title>
+    <meta
+      name="description"
+      content="Demo funcional de Ñangareko: aplicación de rutinas y seguimiento para el cuidado integral de tus seres queridos."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/png" href="assets/LOGOMARK-ICON.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/demo.css" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <div class="app">
+      <main id="contenido" class="contenido" tabindex="-1"></main>
+
+      <nav class="nav-inferior" aria-label="Secciones principales">
+        <a class="nav-enlace" href="#/inicio" data-nav="inicio">
+          <span class="nav-icono" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.7 12 3.6l8.5 7.1" /><path d="M5.8 9.6V20a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.6" /><path d="M9.6 21v-6.4h4.8V21" /></svg>
+          </span>
+          Inicio
+        </a>
+
+        <a class="nav-enlace" href="#/rutinas" data-nav="rutinas">
+          <span class="nav-icono" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.6" cy="6" r="1.2" /><circle cx="4.6" cy="12" r="1.2" /><circle cx="4.6" cy="18" r="1.2" /></svg>
+          </span>
+          Rutinas
+        </a>
+
+        <a class="nav-enlace nav-destacado" href="#/asistente" data-nav="asistente">
+          <span class="nav-icono" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 13.9 8.8 19.3 10.7 13.9 12.6 12 18 10.1 12.6 4.7 10.7 10.1 8.8z" /><path d="M18.6 16.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" /></svg>
+          </span>
+          Asistente
+        </a>
+
+        <a class="nav-enlace" href="#/ajustes" data-nav="ajustes">
+          <span class="nav-icono" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.9v2.3M12 18.8v2.3M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.9 12h2.3M18.8 12h2.3M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+          </span>
+          Ajustes
+        </a>
+      </nav>
+    </div>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
+    <dialog id="dialogo" aria-labelledby="dialogo-titulo"></dialog>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
