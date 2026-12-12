@@ -931,20 +931,6 @@
     html += bloqueDias(idBase, r.dias, true);
     html += bloqueHoras(idBase, horasMostrar);
 
-    html +=
-      '<div class="campo" data-campo="calculo">' +
-      '<span class="campo-etiqueta" id="fm-calc-label">Calcular horarios automáticamente</span>' +
-      '<div class="fila-hora">' +
-      '<div style="flex:1">' +
-      '<label class="visually-hidden" for="fm-cada">Cada cuántas horas se toma</label>' +
-      '<input class="entrada" id="fm-cada" name="cadaHoras" type="number" min="1" max="24" placeholder="Ej: 8">' +
-      "</div>" +
-      '<button type="button" class="boton boton-secundario" data-accion="calcular-horas" ' +
-      'data-base="' + idBase + '">Calcular</button>' +
-      "</div>" +
-      '<p class="campo-ayuda">Si se toma cada X horas, calculamos las tomas del día a partir de la primera.</p>' +
-      "</div>";
-
     html += "<h2>3. Dosis y método</h2>";
 
     html += campo(
@@ -1060,7 +1046,7 @@
     html +=
       '<div class="campo" data-campo="datosEjemplo">' +
       '<span class="campo-etiqueta">Datos que se registran</span>' +
-      '<p class="campo-ayuda" style="margin-top:0">El cuidador cargará estos valores al finalizar la rutina: ' +
+      '<p class="campo-ayuda" aria-live="polite" style="margin-top:0">El cuidador cargará estos valores al finalizar la rutina: ' +
       esc(camposDeDato(r.tipoDato)) + ".</p></div>";
 
     html += "<h2>4. Notas para el cuidador</h2>";
@@ -1494,7 +1480,8 @@
     if (!activo) {
       html +=
         '<button type="button" class="boton boton-secundario" data-accion="usar-paciente" data-id="' +
-        p.id + '">Usar este paciente</button>';
+        p.id + '" aria-label="Seleccionar a ' + esc(nombreCompleto(p)) +
+        ' como paciente activo">Seleccionar</button>';
       html +=
         '<a class="boton boton-primario" href="#/paciente/' + p.id + '/editar">Modificar</a>';
     } else {
@@ -1631,7 +1618,9 @@
         (activo
           ? ""
           : '<button type="button" class="boton boton-secundario boton-chico" ' +
-            'data-accion="usar-paciente" data-id="' + p.id + '">Usar</button>') +
+            'data-accion="usar-paciente" data-id="' + p.id + '" ' +
+            'aria-label="Seleccionar a ' + esc(nombreCompleto(p)) +
+            ' como paciente activo">Seleccionar</button>') +
         '<a class="boton boton-secundario boton-chico" href="#/paciente/' + p.id + '">Ver ficha</a>' +
         "</span></div>";
     });
@@ -2123,32 +2112,6 @@
         break;
       }
 
-      case "calcular-horas": {
-        const form = el.closest("form");
-        const base = form.querySelector('input[name="horaNueva"]');
-        const cada = form.querySelector('input[name="cadaHoras"]');
-        const horas = leerHorasFormulario(form);
-        const primera = horas.length ? horas[0] : base && base.value;
-        const intervalo = Number(cada && cada.value);
-        if (!primera || !intervalo || intervalo < 1) {
-          toast("info", "No pudimos calcular",
-            "Cargá la primera hora y las horas entre tomas (ej: 8).");
-          break;
-        }
-        const calculadas = [];
-        let [hh, mm] = primera.split(":").map(Number);
-        for (let i = 0; i < 6 && hh < 24; i++) {
-          calculadas.push(
-            String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0")
-          );
-          hh += intervalo;
-        }
-        actualizarHorasEnFormulario(form, calculadas);
-        toast("exito", "Horarios calculados",
-          "Se generaron " + calculadas.length + " tomas cada " + intervalo + " horas.");
-        break;
-      }
-
       case "escanear": {
         const form = el.closest("form");
         const ayuda = form.querySelector("#fm-escaneo-ayuda");
@@ -2214,7 +2177,7 @@
 
       case "usar-paciente":
         S.actualizar(function (est) { est.pacienteActivoId = el.dataset.id; });
-        toast("exito", "Paciente activo actualizado",
+        toast("exito", "Paciente seleccionado",
           "Ahora mostramos las rutinas de " +
           nombreCompleto(S.pacientePorId(el.dataset.id)) + ".");
         render();
@@ -2333,6 +2296,18 @@
         "Ahora mostramos las rutinas de " +
         nombreCompleto(S.pacientePorId(el.value)) + ".");
       render();
+      return;
+    }
+
+    if (el.name === "tipoDato") {
+      const form = el.closest("form");
+      const ayuda = form &&
+        form.querySelector('[data-campo="datosEjemplo"] .campo-ayuda');
+      if (ayuda) {
+        ayuda.textContent =
+          "El cuidador cargará estos valores al finalizar la rutina: " +
+          camposDeDato(el.value) + ".";
+      }
       return;
     }
 
