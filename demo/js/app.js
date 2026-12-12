@@ -98,7 +98,7 @@
     casa: '<path d="M3.5 10.7 12 3.6l8.5 7.1"/><path d="M5.8 9.6V20a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.6"/><path d="M9.6 21v-6.4h4.8V21"/>',
     lista: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.2"/><circle cx="4.6" cy="12" r="1.2"/><circle cx="4.6" cy="18" r="1.2"/>',
     chispa: '<path d="M12 3.4 13.9 8.8 19.3 10.7 13.9 12.6 12 18 10.1 12.6 4.7 10.7 10.1 8.8z"/>',
-    engranaje: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.9v2.3M12 18.8v2.3M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.9 12h2.3M18.8 12h2.3M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+    engranaje: '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/>',
     "chevron-izq": '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
     "chevron-der": '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
     "chevron-abajo": '<path d="M5.5 9.5 12 16l6.5-6.5"/>',
@@ -119,7 +119,8 @@
     volver: '<path d="M19.5 12H5"/><path d="M11 5.8 4.8 12 11 18.2"/>',
     ojo: '<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.6h17M8 3.2v3.4M16 3.2v3.4"/>',
-    flecha: '<path d="M5 12h13"/><path d="M13 6.5 18.5 12 13 17.5"/>'
+    flecha: '<path d="M5 12h13"/><path d="M13 6.5 18.5 12 13 17.5"/>',
+    cerrar: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
 
   function icono(nombre, tam) {
@@ -146,7 +147,10 @@
       nodo.innerHTML +=
         '<button type="button" data-toast-accion="1">' + esc(accion.texto) + "</button>";
     }
-    nodo.innerHTML += "</div>";
+    nodo.innerHTML +=
+      "</div>" +
+      '<button type="button" class="toast-cerrar" data-toast-cerrar="1" aria-label="Cerrar aviso">' +
+      icono("cerrar", 16) + "</button>";
     cajaToasts.appendChild(nodo);
 
     if (accion) {
@@ -157,6 +161,12 @@
           accion.fn();
         });
     }
+
+    nodo
+      .querySelector("[data-toast-cerrar]")
+      .addEventListener("click", function () {
+        nodo.remove();
+      });
 
     window.setTimeout(function () {
       if (nodo.parentNode) nodo.remove();
@@ -444,7 +454,7 @@
       '<span class="visually-hidden">' +
       (info.estado === "completada" ? "Desmarcar" : "Marcar como hecha") +
       " " + esc(rutina.nombre) + "</span>" +
-      icono("check", 24) +
+      icono("check", 18) +
       "</button>" +
       '<div class="rutina-datos">' +
       '<p class="rutina-nombre"><a class="rutina-nombre-enlace" id="' + nombreId +
@@ -480,6 +490,21 @@
     return Object.keys(datos)
       .map(function (k) { return k + ": " + datos[k]; })
       .join(" · ");
+  }
+
+  /* ------------------------------------------------------------------
+     Componente: cabecera de pantalla con volver
+     ------------------------------------------------------------------ */
+
+  function cabecera(tituloHtml) {
+    return (
+      '<div class="pantalla-cabecera">' +
+      '<div class="pantalla-cabecera-fila">' +
+      '<button type="button" class="volver" data-accion="volver">' +
+      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
+      "<h1>" + tituloHtml + "</h1>" +
+      "</div></div>"
+    );
   }
 
   /* ------------------------------------------------------------------
@@ -742,13 +767,8 @@
       nav: "rutinas",
       titulo: "Nueva rutina",
       html:
-        '<div class="pantalla-cabecera">' +
-        '<button type="button" class="volver" data-accion="volver">' +
-        '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-        "<div><h1>Nueva rutina</h1>" +
-        '<p class="entradilla">Elegí qué tipo de rutina querés definir para ' +
-        esc(nombreCompleto(S.pacienteActivo())) + ".</p></div></div>" +
-        '<ul class="lista-sin-estilo">' +
+        cabecera("Nueva rutina") +
+        '<ul class="lista-sin-estilo lista-tarjetas">' +
         tipos
           .map(function (t) {
             return (
@@ -856,11 +876,9 @@
     const idBase = "fm";
     const horasMostrar = r.horas;
 
-    let html =
-      '<div class="pantalla-cabecera">' +
-      '<button type="button" class="volver" data-accion="volver">' +
-      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-      "<div><h1>" + (editando ? "Editar medicamento" : "Nueva rutina de medicamento") + "</h1></div></div>";
+    let html = cabecera(
+      editando ? "Editar medicamento" : "Nueva rutina de medicamento"
+    );
 
     html +=
       '<form data-formo="medicamento" data-id="' + (editando ? r.id : "") +
@@ -990,11 +1008,9 @@
     const idBase = "fc";
     const horasMostrar = r.horas;
 
-    let html =
-      '<div class="pantalla-cabecera">' +
-      '<button type="button" class="volver" data-accion="volver">' +
-      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-      "<div><h1>" + (editando ? "Editar control" : "Nueva rutina de control") + "</h1></div></div>";
+    let html = cabecera(
+      editando ? "Editar control" : "Nueva rutina de control"
+    );
 
     html += '<form data-formo="control-rutina" data-id="' + (editando ? r.id : "") +
       "\" data-horas='" + JSON.stringify(horasMostrar) + "' novalidate>";
@@ -1079,11 +1095,9 @@
     };
     const idBase = "fq";
 
-    let html =
-      '<div class="pantalla-cabecera">' +
-      '<button type="button" class="volver" data-accion="volver">' +
-      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-      "<div><h1>" + (editando ? "Editar quehacer" : "Nueva rutina de quehacer") + "</h1></div></div>";
+    let html = cabecera(
+      editando ? "Editar quehacer" : "Nueva rutina de quehacer"
+    );
 
     html += '<form data-formo="quehacer" data-id="' + (editando ? r.id : "") +
       "\" data-horas='" + JSON.stringify(r.horas) + "' novalidate>";
@@ -1134,11 +1148,7 @@
     const estado = textoEstado(info, r);
     const paciente = S.pacientePorId(r.pacienteId);
 
-    let html =
-      '<div class="pantalla-cabecera">' +
-      '<button type="button" class="volver" data-accion="volver">' +
-      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-      "<div><p class=\"etiqueta\">" + esc(r.categoria) + "</p><h1>" + esc(r.nombre) + "</h1></div></div>";
+    let html = cabecera(esc(r.nombre));
 
     html +=
       '<p class="etiqueta mb-16">Paciente: ' + esc(nombreCompleto(paciente)) +
@@ -1235,12 +1245,7 @@
     const est = S.estado();
     const prefill = params.get("p");
 
-    let html =
-      '<div class="pantalla-cabecera">' +
-      '<button type="button" class="volver" data-accion="volver">' +
-      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-      "<div><h1>Super Asistente</h1>" +
-      '<p class="entradilla">Orientación rápida sobre las rutinas de tu ser querido.</p></div></div>';
+    let html = cabecera("Super Asistente");
 
     html += '<div class="mensajes" id="mensajes">';
 
@@ -1368,15 +1373,9 @@
       nacimiento: "", condicion: "", emergencia: "", observaciones: ""
     };
 
-    let html =
-      '<div class="pantalla-cabecera"><div>' +
-      '<p class="etiqueta">PACIENTES</p>' +
-      "<h1>" + (editando ? "Modificar paciente" : "Registrar paciente") + "</h1>" +
-      '<p class="entradilla">' +
-      (editando
-        ? "Actualizá los datos de la persona a cargo."
-        : "Completá los datos de la persona que estará a tu cuidado.") +
-      "</p></div></div>";
+    let html = cabecera(
+      editando ? "Modificar paciente" : "Registrar paciente"
+    );
 
     html += '<form data-formo="paciente" data-id="' + (editando ? p.id : "") + '" novalidate>';
 
@@ -1479,10 +1478,7 @@
     const activo = est.pacienteActivoId === p.id;
     const edad = calcularEdad(p.nacimiento);
 
-    let html =
-      '<div class="pantalla-cabecera"><div>' +
-      '<p class="etiqueta">FICHA CLÍNICA</p>' +
-      "<h1>" + esc(nombreCompleto(p)) + "</h1></div></div>";
+    let html = cabecera(esc(nombreCompleto(p)));
 
     html += '<dl class="ficha-lista mb-24">' +
       "<div><dt>NOMBRE</dt><dd>" + esc(nombreCompleto(p)) + "</dd></div>" +
@@ -1531,12 +1527,7 @@
   function vistaListaCuidadores() {
     const est = S.estado();
 
-    let html =
-      '<div class="pantalla-cabecera">' +
-      '<button type="button" class="volver" data-accion="volver">' +
-      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-      "<div><h1>Cuidadores</h1>" +
-      '<p class="entradilla">Personas con acceso al perfil de tus pacientes.</p></div></div>';
+    let html = cabecera("Cuidadores");
 
     html += '<ul class="lista-sin-estilo">' +
       est.cuidadores
@@ -1570,15 +1561,7 @@
   }
 
   function vistaFormCuidador() {
-    const paciente = S.pacienteActivo();
-
-    let html =
-      '<div class="pantalla-cabecera">' +
-      '<button type="button" class="volver" data-accion="volver">' +
-      '<span class="visually-hidden">Volver</span>' + icono("volver", 22) + "</button>" +
-      "<div><p class=\"etiqueta\">PACIENTE · " +
-      esc(nombreCompleto(paciente).toUpperCase()) + "</p>" +
-      "<h1>Asignar cuidador</h1></div></div>";
+    let html = cabecera("Asignar cuidador");
 
     html += '<form data-formo="cuidador" novalidate>';
 
@@ -1781,14 +1764,23 @@
     });
   }
 
+  function medirNav() {
+    const nav = document.querySelector(".nav-inferior");
+    if (nav) {
+      document.documentElement.style.setProperty("--alto-nav", nav.offsetHeight + "px");
+    }
+  }
+
   function render() {
     const ruta = parseRuta();
     const vista = resolver(ruta);
     const cambioRuta = ruta.path !== ui.ultimaRuta;
 
     contenido.innerHTML = vista.html;
+    contenido.classList.toggle("contenido-chat", Boolean(vista.chat));
     document.title = vista.titulo + " · Ñangareko";
     marcarNav(vista.nav);
+    medirNav();
 
     const h1 = contenido.querySelector("h1");
     if (h1) h1.setAttribute("tabindex", "-1");
@@ -2184,6 +2176,9 @@
       }
 
       case "chat-rapido":
+        if (parseRuta().path !== "asistente") {
+          navegar("#/asistente");
+        }
         enviarPregunta(el.dataset.pregunta);
         break;
 
@@ -2210,6 +2205,11 @@
         toast("info", "Adjuntos no disponibles en la demo",
           "En la aplicación final vas a poder adjuntar fotos y notas de voz: " +
           el.dataset.nombre + ".");
+        break;
+
+      case "aviso-demo":
+        toast("info", "Avisos no disponibles en la demo",
+          "En la aplicación final vas a poder recibir recordatorios y novedades del cuidado.");
         break;
 
       case "usar-paciente":
@@ -2730,6 +2730,11 @@
       if (ui.pila[ui.pila.length - 1] !== hash) ui.pila.push(hash);
       render();
     });
+
+    window.addEventListener("resize", medirNav);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(medirNav);
+    }
   }
 
   iniciar();

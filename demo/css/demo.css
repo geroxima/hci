@@ -75,6 +75,17 @@ textarea {
   outline: none;
 }
 
+.contenido-chat {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--alto-nav, 85px) + 8px);
+}
+
+.contenido-chat .redaccion {
+  margin-top: auto;
+  bottom: calc(var(--alto-nav, 85px) + 8px);
+}
+
 .saltar {
   position: absolute;
   left: -9999px;
@@ -132,11 +143,6 @@ p:last-child {
   margin-bottom: 0;
 }
 
-.entradilla {
-  margin: 4px 0 24px;
-  color: var(--texto-2);
-}
-
 .etiqueta {
   margin: 0;
   font-size: 0.875rem;
@@ -168,19 +174,22 @@ p:last-child {
    -------------------------------------------------------------------------- */
 
 .pantalla-cabecera {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
   margin-bottom: 16px;
+}
+
+.pantalla-cabecera-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .pantalla-cabecera .volver {
   flex: none;
-  margin-top: 4px;
 }
 
 .pantalla-cabecera h1 {
   flex: 1;
+  min-width: 0;
 }
 
 .volver {
@@ -190,9 +199,9 @@ p:last-child {
   width: 44px;
   height: 44px;
   padding: 0;
-  background: var(--fondo);
+  background: transparent;
   color: var(--accion);
-  border: 1px solid var(--bordes);
+  border: 0;
   border-radius: 50%;
   cursor: pointer;
 }
@@ -601,6 +610,11 @@ p:last-child {
   padding: 0;
 }
 
+.lista-tarjetas {
+  display: grid;
+  gap: 12px;
+}
+
 /* Tarjeta de rutina */
 
 .tarjeta-rutina {
@@ -687,18 +701,28 @@ p:last-child {
 /* Casilla de completar */
 
 .casilla {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  align-self: center;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   background: var(--fondo);
   border: 2px solid var(--bordes);
   border-radius: 50%;
   color: transparent;
   cursor: pointer;
+}
+
+/* Mantiene un área táctil de 44x44 px sin agrandar el círculo visible */
+.casilla::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
 }
 
 .casilla[aria-pressed="true"] {
@@ -859,7 +883,7 @@ p:last-child {
   transform: translateX(-50%);
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   align-items: end;
   width: min(var(--ancho-app), 100%);
   padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px));
@@ -884,6 +908,10 @@ p:last-child {
 .nav-enlace:hover {
   background: var(--superficie);
   color: var(--texto);
+}
+
+.nav-inactivo {
+  cursor: pointer;
 }
 
 .nav-enlace[aria-current="page"] {
@@ -1248,6 +1276,7 @@ p:last-child {
 }
 
 .redaccion textarea {
+  display: block;
   width: 100%;
   min-height: 48px;
   max-height: 120px;
@@ -1260,7 +1289,8 @@ p:last-child {
 .redaccion .herramientas {
   position: absolute;
   right: 6px;
-  bottom: 6px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   gap: 2px;
 }
@@ -1442,6 +1472,27 @@ p:last-child {
   font-size: 0.875rem;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.toast .toast-cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+
+.toast .toast-cerrar:hover {
+  background: var(--superficie);
+  color: var(--texto);
 }
 
 @keyframes subir {
