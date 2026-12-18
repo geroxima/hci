@@ -1483,11 +1483,11 @@
         p.id + '" aria-label="Seleccionar a ' + esc(nombreCompleto(p)) +
         ' como paciente activo">Seleccionar</button>';
       html +=
-        '<a class="boton boton-primario" href="#/paciente/' + p.id + '/editar">Modificar</a>';
+        '<a class="boton boton-primario" href="#/paciente/' + p.id + '/editar">Editar datos</a>';
     } else {
       html +=
         '<button type="button" class="boton boton-secundario" data-accion="volver">Volver</button>' +
-        '<a class="boton boton-primario" href="#/paciente/' + p.id + '/editar">Modificar</a>';
+        '<a class="boton boton-primario" href="#/paciente/' + p.id + '/editar">Editar datos</a>';
     }
     html += "</div>";
 
@@ -1514,7 +1514,7 @@
   function vistaListaCuidadores() {
     const est = S.estado();
 
-    let html = cabecera("Cuidadores");
+    let html = cabecera("Personas con acceso");
 
     html += '<ul class="lista-sin-estilo">' +
       est.cuidadores
@@ -1542,28 +1542,33 @@
     html +=
       '<div style="margin-top:20px">' +
       '<a class="boton boton-primario boton-bloque" href="#/cuidador/nuevo">' +
-      icono("mas", 20) + " Asignar nuevo cuidador</a></div>";
+      icono("mas", 20) + " Agregar cuidador</a></div>";
 
-    return { nav: "ajustes", titulo: "Cuidadores", html: html };
+    return { nav: "ajustes", titulo: "Personas con acceso", html: html };
   }
 
   function vistaFormCuidador() {
-    let html = cabecera("Asignar cuidador");
+    const paciente = S.pacienteActivo();
+    let html = cabecera("Agregar cuidador");
+
+    html +=
+      '<p class="etiqueta mb-16">Vas a dar acceso a <strong>' +
+      esc(paciente ? nombreCompleto(paciente) : "un paciente") + "</strong></p>";
 
     html += '<form data-formo="cuidador" novalidate>';
 
     html += campo(
       "ci",
-      "Número de cédula del Cuidador",
+      "Cédula de la persona que vas a sumar al cuidado (no la del paciente)",
       '<div class="fila-escaneo">' +
       '<input class="entrada" id="fk-ci" name="ci" type="text" inputmode="numeric" ' +
       'placeholder="Ej. 4.567.890-1" value="" autocomplete="off">' +
       '<button type="button" class="boton boton-primario" data-accion="buscar-ci">' +
-      '<span class="visually-hidden">Buscar cuidador por cédula</span>' + icono("buscar", 20) + "</button>" +
+      '<span class="visually-hidden">Buscar persona por cédula</span>' + icono("buscar", 20) + "</button>" +
       "</div>",
       {
         id: "fk-ci",
-        ayuda: "Buscá a la persona y sus datos se completarán automáticamente."
+        ayuda: "Al encontrarla se completan sus datos automáticamente."
       }
     );
 
@@ -1589,7 +1594,7 @@
     html += accionesFormulario();
     html += "</form>";
 
-    return { nav: "ajustes", titulo: "Asignar cuidador", html: html };
+    return { nav: "ajustes", titulo: "Agregar cuidador", html: html };
   }
 
   /* ---------- Ajustes ---------- */
@@ -1607,7 +1612,7 @@
       "<span>" + esc(est.cuidador.parentesco) + " · CI " + esc(est.cuidador.ci) + "</span></span>" +
       "</div></div>";
 
-    html += '<h2>Familia</h2><div class="tarjeta mb-16">';
+    html += '<h2>Personas a cargo</h2><div class="tarjeta mb-16">';
     est.pacientes.forEach(function (p, i) {
       const activo = p.id === est.pacienteActivoId;
       html +=
@@ -1621,7 +1626,7 @@
             'data-accion="usar-paciente" data-id="' + p.id + '" ' +
             'aria-label="Seleccionar a ' + esc(nombreCompleto(p)) +
             ' como paciente activo">Seleccionar</button>') +
-        '<a class="boton boton-secundario boton-chico" href="#/paciente/' + p.id + '">Ver ficha</a>' +
+        '<a class="boton boton-secundario boton-chico" href="#/paciente/' + p.id + '">Ver / editar</a>' +
         "</span></div>";
     });
     html +=
@@ -1630,15 +1635,15 @@
       '<a class="boton boton-primario boton-chico" href="#/paciente/nuevo">Nuevo paciente</a></div>';
     html += "</div>";
 
-    html += '<h2>Cuidadores</h2><div class="tarjeta mb-16">' +
+    html += '<h2>Personas con acceso</h2><div class="tarjeta mb-16">' +
       '<div class="ajuste-fila"><span class="ajuste-texto">' +
       "<strong>" + est.cuidadores.length + " personas con acceso</strong>" +
       "<span>" + esc(est.cuidadores.map(function (k) { return k.nombre; }).join(" · ")) +
       "</span></span>" +
       '<a class="boton boton-secundario boton-chico" href="#/cuidadores">Ver</a></div>' +
       '<div class="ajuste-fila"><span class="ajuste-texto">' +
-      "<strong>Compartir el cuidado</strong><span>Da de alta a un familiar o cuidador externo.</span></span>" +
-      '<a class="boton boton-primario boton-chico" href="#/cuidador/nuevo">Asignar</a></div>' +
+      "<strong>Agregar cuidador</strong><span>Da acceso a un familiar o cuidador externo.</span></span>" +
+      '<a class="boton boton-primario boton-chico" href="#/cuidador/nuevo">Agregar</a></div>' +
       "</div>";
 
     html += '<h2>Accesibilidad</h2><div class="tarjeta mb-16">' +
@@ -2219,7 +2224,7 @@
         const ci = form.querySelector("#fk-ci").value.trim();
         const caja = form.querySelector("#resultado-busqueda");
         if (!ci) {
-          mostrarErrores(form, { ci: "Ingresá el número de cédula del cuidador." });
+          mostrarErrores(form, { ci: "Ingresá la cédula de la persona que vas a sumar al cuidado." });
           break;
         }
         limpiarErrores(form);
@@ -2236,7 +2241,7 @@
               '<span class="aviso-icono" style="color:var(--exito)">' + icono("exito", 20) + "</span>" +
               "<p><strong>Persona encontrada</strong>" + esc(persona.nombre) +
               " · " + esc(persona.parentesco) +
-              ". Ya está asignada a otros pacientes; al guardar se suma a " +
+              ". Al guardar, tendrá acceso a las rutinas de " +
               esc(nombreCompleto(S.pacienteActivo())) + ".</p></div>";
             toast("exito", "Cuidador encontrado",
               "Completamos los datos. Revisá la descripción y guardá.");
@@ -2673,7 +2678,7 @@
 
     navegar("#/cuidadores");
     render();
-    toast("exito", "Cuidador asignado",
+    toast("exito", "Cuidador agregado",
       datos.nombre + " ya tiene acceso al perfil de " +
       nombreCompleto(paciente) + ".");
   }
